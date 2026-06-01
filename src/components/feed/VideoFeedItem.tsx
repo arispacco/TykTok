@@ -88,6 +88,9 @@ function VideoFeedItemComponent({
         uri={video.videoUrl}
         paused={paused}
         isActive={isActive}
+        productName={video.productName}
+        askingPrice={video.askingPrice}
+        sellerName={video.seller.username}
       />
 
       <GestureDetector gesture={panGesture}>
