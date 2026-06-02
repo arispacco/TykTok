@@ -43,3 +43,13 @@ jest.mock('react-native-video', () => {
   const { View } = require('react-native');
   return React.forwardRef((props, _ref) => React.createElement(View, props));
 });
+
+jest.mock('react-native-webview', () => {
+  const React = require('react');
+  const { View } = require('react-native');
+  return {
+    WebView: React.forwardRef((props, _ref) =>
+      React.createElement(View, props),
+    ),
+  };
+});

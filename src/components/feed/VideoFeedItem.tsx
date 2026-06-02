@@ -35,8 +35,8 @@ function VideoFeedItemComponent({
   onSubmitOffer,
   isSubmitting,
 }: VideoFeedItemProps) {
-  const translateX = useSharedValue(SCREEN_WIDTH);
-  const dragStartX = useSharedValue(SCREEN_WIDTH);
+  const translateX = useSharedValue(-SCREEN_WIDTH);
+  const dragStartX = useSharedValue(-SCREEN_WIDTH);
   const [paused, setPaused] = useState(false);
 
   const setPausedState = useCallback((value: boolean) => {
@@ -51,13 +51,13 @@ function VideoFeedItemComponent({
     })
     .onUpdate(e => {
       const next = dragStartX.value + e.translationX;
-      translateX.value = Math.min(SCREEN_WIDTH, Math.max(0, next));
+      translateX.value = Math.min(0, Math.max(-SCREEN_WIDTH, next));
     })
     .onEnd(e => {
-      const mid = SCREEN_WIDTH / 2;
-      const openByPosition = translateX.value < mid;
-      const openByVelocity = e.velocityX < -800;
-      const closeByVelocity = e.velocityX > 800;
+      const mid = -SCREEN_WIDTH / 2;
+      const openByPosition = translateX.value > mid;
+      const openByVelocity = e.velocityX > 800;
+      const closeByVelocity = e.velocityX < -800;
 
       const shouldOpen =
         (openByPosition || openByVelocity) && !closeByVelocity;
@@ -66,7 +66,7 @@ function VideoFeedItemComponent({
         translateX.value = withSpring(0, SPRING_CONFIG);
         runOnJS(setPausedState)(true);
       } else {
-        translateX.value = withSpring(SCREEN_WIDTH, SPRING_CONFIG);
+        translateX.value = withSpring(-SCREEN_WIDTH, SPRING_CONFIG);
         runOnJS(setPausedState)(false);
       }
     });
@@ -83,14 +83,17 @@ function VideoFeedItemComponent({
   );
 
   return (
-    <View style={[styles.container, { height: itemHeight }]}>
+    <GestureDetector gesture={panGesture}>
+      <View style={[styles.container, { height: itemHeight }]}>
       <VideoPlayer
         uri={video.videoUrl}
         paused={paused}
         isActive={isActive}
+        productName={video.productName}
+        askingPrice={video.askingPrice}
+        sellerName={video.seller.username}
       />
 
-      <GestureDetector gesture={panGesture}>
         <Animated.View
           style={[styles.overlay, overlayStyle]}
           pointerEvents="box-none">
@@ -104,8 +107,8 @@ function VideoFeedItemComponent({
             />
           </View>
         </Animated.View>
-      </GestureDetector>
-    </View>
+      </View>
+    </GestureDetector>
   );
 }
 

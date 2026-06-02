@@ -44,30 +44,65 @@ function mapProfileToUser(
 }
 
 export function useSupabase() {
+  const supabase = getSupabaseClient();
   const [session, setSession] = useState<Session | null>(null);
   const [user, setUser] = useState<SupabaseUser | null>(null);
-  const supabase = getSupabaseClient();
+  const [isAuthLoading, setIsAuthLoading] = useState(Boolean(supabase));
 
   useEffect(() => {
     if (!supabase) {
+      setIsAuthLoading(false);
       return;
     }
 
+    setIsAuthLoading(true);
     supabase.auth.getSession().then(({ data }) => {
       setSession(data.session);
       setUser(data.session?.user ?? null);
+      setIsAuthLoading(false);
     });
 
     const { data: authListener } = supabase.auth.onAuthStateChange(
       (_event, nextSession) => {
         setSession(nextSession);
         setUser(nextSession?.user ?? null);
+        setIsAuthLoading(false);
       },
     );
 
     return () => {
       authListener.subscription.unsubscribe();
     };
+  }, [supabase]);
+
+  const signInWithPassword = useCallback(
+    async (email: string, password: string) => {
+      if (!supabase) {
+        return { error: new Error('Supabase non configure.') };
+      }
+
+      return supabase.auth.signInWithPassword({ email, password });
+    },
+    [supabase],
+  );
+
+  const signUpWithPassword = useCallback(
+    async (email: string, password: string) => {
+      if (!supabase) {
+        return { error: new Error('Supabase non configure.') };
+      }
+
+      return supabase.auth.signUp({ email, password });
+    },
+    [supabase],
+  );
+
+  const signOut = useCallback(async () => {
+    if (!supabase) {
+      return;
+    }
+
+    await supabase.auth.signOut();
   }, [supabase]);
 
   const fetchWalletBalance = useCallback(
@@ -169,6 +204,10 @@ export function useSupabase() {
     supabase,
     session,
     user,
+    isAuthLoading,
+    signInWithPassword,
+    signUpWithPassword,
+    signOut,
     fetchWalletBalance,
     fetchVideoGuarantors,
     fetchFeedVideos,
