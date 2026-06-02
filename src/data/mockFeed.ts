@@ -32,8 +32,7 @@ export const MOCK_FEED_VIDEOS: Video[] = [
   {
     id: 'video-1',
     sellerId: mockSeller.id,
-    videoUrl:
-      'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
+    videoUrl: 'https://www.youtube.com/watch?v=YE7VzlLtp-4',
     productName: 'Boubou wax premium',
     askingPrice: 45000,
     seller: mockSeller,
@@ -57,8 +56,7 @@ export const MOCK_FEED_VIDEOS: Video[] = [
   {
     id: 'video-2',
     sellerId: mockSeller.id,
-    videoUrl:
-      'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4',
+    videoUrl: 'https://www.youtube.com/watch?v=eRsGyueVLvQ',
     productName: 'Bracelet touareg argent',
     askingPrice: 28000,
     seller: mockSeller,
@@ -75,8 +73,7 @@ export const MOCK_FEED_VIDEOS: Video[] = [
   {
     id: 'video-3',
     sellerId: mockSeller.id,
-    videoUrl:
-      'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
+    videoUrl: 'https://www.youtube.com/watch?v=R6MlUcmOul8',
     productName: 'Théière artisanale',
     askingPrice: 15000,
     seller: mockSeller,

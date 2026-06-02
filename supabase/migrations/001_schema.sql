@@ -49,7 +49,8 @@ CREATE TABLE IF NOT EXISTS public.videos (
 );
 
 -- Vue publique sans floor_price
-CREATE OR REPLACE VIEW public.videos_public AS
+CREATE OR REPLACE VIEW public.videos_public
+WITH (security_invoker = true) AS
 SELECT
   id,
   seller_id,
@@ -114,12 +115,11 @@ CREATE POLICY profiles_update_own ON public.profiles
 CREATE POLICY videos_no_direct_select ON public.videos
   FOR SELECT USING (false);
 
-CREATE POLICY videos_public_select ON public.videos_public
-  FOR SELECT USING (true);
-
 -- Guarantors: lecture publique
 CREATE POLICY guarantors_select_all ON public.guarantors
   FOR SELECT USING (true);
+
+GRANT SELECT ON public.videos_public TO anon, authenticated;
 
 -- Trigger updated_at wallets
 CREATE OR REPLACE FUNCTION public.set_updated_at()

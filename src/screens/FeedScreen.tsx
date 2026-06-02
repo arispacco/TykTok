@@ -12,11 +12,11 @@ import { colors } from '../theme/colors';
 
 export function FeedScreen() {
   const { balance, isLoading, refreshBalance, deductCoins } = useWallet();
-  const { fetchFeedVideos } = useSupabase();
+  const { fetchFeedVideos, user } = useSupabase();
   const [remoteVideos, setRemoteVideos] = useState<Video[] | null>(null);
 
   React.useEffect(() => {
-    if (!isSupabaseConfigured()) {
+    if (!isSupabaseConfigured() || !user) {
       return;
     }
     fetchFeedVideos().then(videos => {
@@ -24,7 +24,7 @@ export function FeedScreen() {
         setRemoteVideos(videos);
       }
     });
-  }, [fetchFeedVideos]);
+  }, [fetchFeedVideos, user]);
 
   const videos = useMemo(
     () => remoteVideos ?? MOCK_FEED_VIDEOS,

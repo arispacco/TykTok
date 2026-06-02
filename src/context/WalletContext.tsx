@@ -28,8 +28,6 @@ interface WalletContextValue {
 
 const WalletContext = createContext<WalletContextValue | null>(null);
 
-const MOCK_USER_ID = 'mock-buyer-1';
-
 interface WalletProviderProps {
   children: React.ReactNode;
   userId?: string;
@@ -37,14 +35,15 @@ interface WalletProviderProps {
 
 export function WalletProvider({
   children,
-  userId = MOCK_USER_ID,
+  userId,
 }: WalletProviderProps) {
   const [balance, setBalance] = useState(MOCK_INITIAL_COIN_BALANCE);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const shouldUseRemoteWallet = isSupabaseConfigured() && Boolean(userId);
 
   const refreshBalance = useCallback(async () => {
-    if (!isSupabaseConfigured()) {
+    if (!shouldUseRemoteWallet || !userId) {
       return;
     }
 
@@ -74,7 +73,7 @@ export function WalletProvider({
     } finally {
       setIsLoading(false);
     }
-  }, [userId]);
+  }, [shouldUseRemoteWallet, userId]);
 
   useEffect(() => {
     refreshBalance();
@@ -87,7 +86,7 @@ export function WalletProvider({
       type: TransactionType = 'transfer',
       metadata: Record<string, unknown> = {},
     ): Promise<string | null> => {
-      if (!isSupabaseConfigured()) {
+      if (!shouldUseRemoteWallet || !userId) {
         if (balance < amount) {
           setError('Solde insuffisant.');
           return null;
@@ -129,7 +128,7 @@ export function WalletProvider({
         setIsLoading(false);
       }
     },
-    [balance, refreshBalance, userId],
+    [balance, refreshBalance, shouldUseRemoteWallet, userId],
   );
 
   const deductCoins = useCallback((amount: number) => {
